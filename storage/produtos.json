@@ -1,0 +1,34 @@
+[
+    {
+        "slug": "jogo-americano-croche",
+        "nome": "Jogo Americano em Crochê",
+        "descricao": "Feito à mão, ponto a ponto, para deixar a mesa mais aconchegante.",
+        "preco": 45,
+        "imagem": "assets/img/produtos/jogo-americano-croche.jpg",
+        "disponivel": true
+    },
+    {
+        "slug": "ecobag-personalizada",
+        "nome": "Ecobag Personalizada",
+        "descricao": "Bolsa de algodão com estampa pintada à mão. Leve e cabe tudo.",
+        "preco": 39.9,
+        "imagem": "assets/img/produtos/ecobag-personalizada.jpg",
+        "disponivel": true
+    },
+    {
+        "slug": "scrunchie-tecido",
+        "nome": "Scrunchie de Tecido",
+        "descricao": "Prende o cabelo sem marcar e ainda deixa o look mais delicado.",
+        "preco": 15,
+        "imagem": "assets/img/produtos/scrunchie-tecido.jpg",
+        "disponivel": true
+    },
+    {
+        "slug": "cesto-organizacional",
+        "nome": "Cesto Organizacional",
+        "descricao": "Cesto de fio de malha para organizar a casa com charme.",
+        "preco": 59.9,
+        "imagem": "assets/img/produtos/cesto-organizacional.jpg",
+        "disponivel": true
+    }
+]

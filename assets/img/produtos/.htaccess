@@ -1,0 +1,12 @@
+# Pasta de fotos enviadas pelo painel: nunca executar scripts aqui
+<FilesMatch "\.(php|phtml|phar|php\d|pl|py|cgi|sh)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>

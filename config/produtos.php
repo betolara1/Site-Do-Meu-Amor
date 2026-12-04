@@ -1,6 +1,10 @@
 <?php
 /**
- * Catálogo de produtos.
+ * Catálogo INICIAL de produtos.
+ *
+ * >>> Depois do primeiro acesso ao site, os produtos passam a ser gerenciados
+ * >>> pelo painel (/admin) e ficam salvos em storage/produtos.json.
+ * >>> Alterar este arquivo depois disso não muda mais o site.
  *
  * Para adicionar um produto, copie um bloco [ ... ] e ajuste:
  *  - slug:       identificador único, sem espaços nem acentos (vai na URL)

@@ -11,6 +11,24 @@ PHP puro (8.0+), sem banco de dados e sem dependências externas — roda direto
 
 Enquanto estiver no localhost, uma faixa amarela no topo lista o que falta configurar.
 
+## Painel da Alice (/admin)
+
+Abra **http://localhost/Alice/admin/** (no site publicado: `seudominio.com.br/admin/`).
+
+- **Primeiro acesso:** na primeira vez, a página pede para criar usuário e senha (mínimo 8 caracteres).
+  Por segurança, isso só é liberado no próprio computador (localhost). Para criar o acesso direto na
+  hospedagem, defina um código em `config/config.local.php`:
+  `'admin' => ['codigo_primeiro_acesso' => 'um-codigo-dificil']`, e ele será pedido no formulário.
+- **No painel dá para:** cadastrar produto (foto, nome, descrição, preço), editar, trocar a foto,
+  marcar como "sob encomenda" / voltar a vender, mudar a ordem (↑ ↓) e excluir.
+- **Fotos:** podem vir direto do celular; o painel corrige a rotação e reduz para 1000 px.
+- **Segurança:** senha guardada com hash (`password_hash`), proteção CSRF em todos os formulários,
+  bloqueio de 15 min após 5 senhas erradas e saída automática após 2 h sem uso.
+- **Esqueceu a senha?** Apague `storage/admin.json` e faça o primeiro acesso de novo (os produtos não são afetados).
+
+Os produtos ficam em `storage/produtos.json` (criado na primeira visita a partir de `config/produtos.php`).
+**Faça backup** desse arquivo e da pasta `assets/img/produtos/` de vez em quando.
+
 ## O que editar
 
 | O quê | Onde |
@@ -19,8 +37,7 @@ Enquanto estiver no localhost, uma faixa amarela no topo lista o que falta confi
 | Links do Instagram, TikTok, YouTube (vazio = esconde o botão) | `config/config.php` → `redes` |
 | Número e mensagem do WhatsApp | `config/config.php` → `whatsapp` |
 | Chave PIX, nome e cidade de quem recebe | `config/config.php` → `pagamento.pix_estatico` |
-| Produtos (nome, descrição, preço, foto, disponível) | `config/produtos.php` |
-| Fotos dos produtos | `assets/img/produtos/` |
+| Produtos e fotos | **pelo painel `/admin`** |
 | Cores e fontes | `assets/css/style.css` (variáveis no topo, em `:root`) |
 
 > **Fotos e preços atuais são de exemplo.** As fotos foram recortadas do mockup — troque pelas
@@ -93,15 +110,18 @@ e atualizar o status do pedido (aí vale trocar o `pedidos.log` por uma tabela n
 Alice/
 ├── index.php              página principal (marca, redes, produtos, contato)
 ├── comprar.php            resumo do produto → geração e exibição do PIX
+├── admin/                 painel: login, lista, cadastro/edição de produtos, senha
 ├── config/
 │   ├── config.php         textos, redes, WhatsApp, pagamento
-│   └── produtos.php       catálogo
+│   └── produtos.php       catálogo inicial (depois: storage/produtos.json)
 ├── src/
 │   ├── bootstrap.php      autoload + fuso horário
 │   ├── helpers.php        funções auxiliares (e(), config(), formatar_reais()...)
-│   └── Pagamento/         GatewayPagamento, PixEstatico, PixBrCode, Pedido, Cobranca, FabricaGateway
+│   ├── Pagamento/         GatewayPagamento, PixEstatico, PixBrCode, Pedido, Cobranca, FabricaGateway
+│   ├── Produtos/          RepositorioProdutos (JSON)
+│   └── Admin/             Autenticacao, UploadImagem
 ├── partials/              cabeçalho e rodapé compartilhados
-├── storage/               pedidos.log (bloqueado para acesso externo)
+├── storage/               produtos.json, admin.json, pedidos.log (bloqueado para acesso externo)
 └── assets/                css, js, fontes, ícones e imagens
 ```
 
@@ -112,7 +132,7 @@ As pastas `config/`, `src/`, `partials/` e `storage/` têm `.htaccess` bloqueand
 - Hospedagem com PHP 8.0 ou superior; envie a pasta inteira.
 - Use **HTTPS** (o botão "Copiar código" depende dele fora do localhost).
 - Ajuste `site.url` em `config/config.php` para o domínio final (usado na prévia do link no WhatsApp/Instagram).
-- Garanta que `storage/` tenha permissão de escrita.
+- Garanta que `storage/` e `assets/img/produtos/` tenham permissão de escrita.
 
 ## Créditos
 

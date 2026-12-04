@@ -16,12 +16,7 @@ use App\Pagamento\Cobranca;
 use App\Pagamento\FabricaGateway;
 use App\Pagamento\Pedido;
 
-session_start([
-    'cookie_httponly' => true,
-    'cookie_samesite' => 'Lax',
-    'use_strict_mode' => true,
-]);
-$_SESSION['csrf'] ??= bin2hex(random_bytes(16));
+iniciar_sessao();
 
 $gateway       = FabricaGateway::criar((array) config('pagamento', []));
 $qtdMaxima     = max(1, (int) config('loja.quantidade_maxima', 10));

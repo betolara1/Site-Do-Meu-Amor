@@ -1,4 +1,7 @@
 storage/*.log
+storage/admin.json
+storage/tentativas-login.json
+storage/*.tmp
 config/config.local.php
 .DS_Store
 Thumbs.db

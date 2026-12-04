@@ -28,12 +28,17 @@ function config(string $caminho, mixed $padrao = null): mixed
     return $valor;
 }
 
+/** Catálogo (storage/produtos.json, editado pelo painel /admin). */
+function repositorio_produtos(): \App\Produtos\RepositorioProdutos
+{
+    static $repositorio = null;
+    return $repositorio ??= new \App\Produtos\RepositorioProdutos();
+}
+
 /** @return array<int, array<string, mixed>> */
 function produtos(): array
 {
-    static $produtos = null;
-    $produtos ??= require BASE_PATH . '/config/produtos.php';
-    return $produtos;
+    return repositorio_produtos()->todos();
 }
 
 function produto(string $slug): ?array
@@ -149,4 +154,79 @@ function registrar_pedido(array $dados): void
 {
     $linha = json_encode(['data' => date('c')] + $dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     @file_put_contents(BASE_PATH . '/storage/pedidos.log', $linha . PHP_EOL, FILE_APPEND | LOCK_EX);
+}
+
+/** Inicia a sessão com cookies seguros e gera o token CSRF. */
+function iniciar_sessao(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+    session_start([
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'Lax',
+        'cookie_secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'use_strict_mode' => true,
+    ]);
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(16));
+}
+
+function csrf_token(): string
+{
+    return (string) ($_SESSION['csrf'] ?? '');
+}
+
+function csrf_valido(): bool
+{
+    return csrf_token() !== '' && hash_equals(csrf_token(), (string) ($_POST['csrf'] ?? ''));
+}
+
+/** Mensagem que aparece uma vez na próxima página (ex.: "Produto salvo!"). */
+function flash(?string $mensagem = null, string $tipo = 'sucesso'): ?array
+{
+    if ($mensagem !== null) {
+        $_SESSION['flash'] = ['mensagem' => $mensagem, 'tipo' => $tipo];
+        return null;
+    }
+    $flash = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return $flash;
+}
+
+function redirecionar(string $url): void
+{
+    header('Location: ' . $url, true, 303);
+    exit;
+}
+
+function ip_cliente(): string
+{
+    return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+}
+
+/** Converte "39,90", "R$ 1.234,50" ou "39.90" em float. Retorna null se inválido. */
+function ler_preco(string $texto): ?float
+{
+    $texto = trim(str_replace(['R$', ' ', "\u{00A0}"], '', $texto));
+    if (str_contains($texto, ',')) {
+        $texto = str_replace(['.', ','], ['', '.'], $texto);
+    }
+    if (!preg_match('/^\d+(\.\d{1,2})?$/', $texto)) {
+        return null;
+    }
+    $valor = (float) $texto;
+    return $valor > 0 ? $valor : null;
+}
+
+/** "Bolsa de Crochê Lilás" → "bolsa-de-croche-lilas" */
+function slugificar(string $texto, int $maximo = 60): string
+{
+    $mapa = [
+        'á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+        'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i', 'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o',
+        'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'ñ' => 'n',
+    ];
+    $texto = strtr(mb_strtolower($texto), $mapa);
+    $texto = trim((string) preg_replace('/[^a-z0-9]+/', '-', $texto), '-');
+    return trim(substr($texto, 0, $maximo), '-') ?: 'produto';
 }
